@@ -18,7 +18,7 @@ func writeFile(t *testing.T, root, rel, content string) {
 	require.NoError(t, os.WriteFile(path, []byte(content), 0o644))
 }
 
-// TestLoad checks that right documnets load, in Walkdir order, with correct IDs, path, texts and notes.md being skipped.
+// TestLoad checks that right documnets load, in WalkDir order, with correct IDs, path, texts and notes.md being skipped.
 func TestLoad(t *testing.T) {
 	root := t.TempDir()
 
@@ -41,10 +41,11 @@ func TestLoad(t *testing.T) {
 	assert.Equal(t, want, docs)
 }
 
-// TestLoadEmptyFolder checks that empty folder returns an empty slice and no error.
+// TestLoadEmptyFolder checks that empty folder and returns no documents and no error.
 func TestLoadEmptyFolder(t *testing.T) {
 	root := t.TempDir()
 	docs, err := Load(root)
+
 	require.NoError(t, err)
 	assert.Empty(t, docs)
 }
@@ -57,7 +58,7 @@ func TestLoadMissingRoot(t *testing.T) {
 	assert.ErrorIs(t, err, fs.ErrNotExist)
 }
 
-// TestLoadExtensions checks which filenames load: a.txt, a.TXT, a.Txt, .txt load but a.txt.bak, a.md, a, txt do not.
+// TestLoadExtensions checks which filenames load: a.txt, B.TXT, a.TxT, .txt load but a.txt.bak, hello.md, a, txt do not.
 func TestLoadExtensions(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -71,6 +72,7 @@ func TestLoadExtensions(t *testing.T) {
 		{"markdown file", "hello.md", false},
 		{"txt file followed by another extension", "a.txt.bak", false},
 		{"txt without the dot", "txt", false},
+		{"no extension", "a", false},
 	}
 
 	for _, tt := range tests {
@@ -99,7 +101,7 @@ func TestLoadEmptyFile(t *testing.T) {
 	docs, err := Load(root)
 	require.NoError(t, err)
 	require.Len(t, docs, 1)
-	assert.Equal(t, docs[0].Text, "")
+	assert.Equal(t, "", docs[0].Text)
 }
 
 // TestLoadSkipsDirectoriesNamedLikeFiles checks that folder named fake.txt is not loaded as a document, but the real.txt inside it is which proves the IsDir check runs before the extension check.
@@ -113,8 +115,8 @@ func TestLoadSkipsDirectoriesNamedLikeFiles(t *testing.T) {
 	assert.Equal(t, filepath.Join("fake.txt", "real.txt"), docs[0].Path)
 }
 
-// TestLoadPreservesTest checks that unicode and multi-line text come back byte for byte which proves Load never trims or changes content.
-func TestLoadPreservesTest(t *testing.T) {
+// TestLoadPreservesText checks that unicode and multi-line text come back byte for byte which proves Load never trims or changes content.
+func TestLoadPreservesText(t *testing.T) {
 	text := "this is eng\n这是普通话\nयह हिंदी है।\n"
 
 	root := t.TempDir()
@@ -139,7 +141,7 @@ func TestLoadNestedPaths(t *testing.T) {
 	assert.Equal(t, path, docs[0].Path)
 }
 
-// TestLoadDifferentFoldersSameFilename checks that x/note.txt and y/note.txt both load, with different IDs, paths, and text which proves filenames alone are never used as keys.
+// TestLoadDifferentFoldersSameFilename checks that hello/hello.txt and hi/hello.txt both load, with different IDs, paths, and text which proves filenames alone are never used as keys.
 func TestLoadDifferentFoldersSameFilename(t *testing.T) {
 	root := t.TempDir()
 
@@ -192,7 +194,7 @@ func TestLoadDeterministic(t *testing.T) {
 	assert.Equal(t, first, second)
 }
 
-// / TestLoadRootIsFile documents what Load does when root is a file: WalkDir visits that one file, and Rel(root, root) is ".".
+// TestLoadRootIsFile documents what Load does when root is a file: WalkDir visits that one file, and Rel(root, root) is ".".
 func TestLoadRootIsFile(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, dir, "single.txt", "single file only")
@@ -205,5 +207,5 @@ func TestLoadRootIsFile(t *testing.T) {
 		{0, ".", "single file only"},
 	}
 
-	assert.Equal(t, docs, want)
+	assert.Equal(t, want, docs)
 }
