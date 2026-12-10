@@ -1,0 +1,1 @@
+Implementing proper database indexing and caching layers is essential for keeping API response times low under heavy traffic.

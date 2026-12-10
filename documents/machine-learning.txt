@@ -1,0 +1,1 @@
+Overfitting occurs when a model memorizes the noise in the training data rather than learning the underlying patterns needed to generalize to unseen examples.

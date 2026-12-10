@@ -1,0 +1,3 @@
+List comprehensions offer a concise and
+readable way to transform and filter
+collections in a single line of code.

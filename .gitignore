@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Compiled binary from `go build`
+/gosearch
+
+# Test and coverage output
+*.test
+*.outinstructions.md

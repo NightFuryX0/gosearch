@@ -1,0 +1,1 @@
+• Go's lightweight goroutines make it remarkably simple to handle thousands of concurrent network connections without exhausting system memory.
